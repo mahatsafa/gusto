@@ -13,9 +13,7 @@ import {
 } from "@/lib/wallpaper";
 
 export default function Editor() {
-  // File states
-  const [fotoFile, setFotoFile] = useState<File | null>(null);
-  const [qrFile, setQrFile] = useState<File | null>(null);
+
   const [fotoImg, setFotoImg] = useState<HTMLImageElement | null>(null);
   const [qrImg, setQrImg] = useState<HTMLImageElement | null>(null);
   const [msg, setMsg] = useState<string>("");
@@ -34,44 +32,46 @@ export default function Editor() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   // ---------- Handlers ----------
-  const handleFotoChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] ?? null;
-    if (!file) return;
-    if (!fotoSah(file.type, file.size)) {
-      setMsg("Foto tidak valid (tipe/ukuran).")
-      setFotoFile(null);
-      return;
-    }
+  const muatGambar = (file: File, simpan: (img: HTMLImageElement | null) => void, nama: string) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
       URL.revokeObjectURL(url);
-      setFotoImg(img);
+      if (img.naturalWidth > MAKS_SISI || img.naturalHeight > MAKS_SISI) {
+        setMsg(`${nama} ditolak: sisi lebih dari ${MAKS_SISI} px.`);
+        return;
+      }
+      simpan(img);
+      setMsg("");
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      setMsg(`${nama} tidak bisa dibaca.`);
     };
     img.src = url;
-    setFotoFile(file);
-    setMsg("");
+  };
+
+  const handleFotoChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    setFotoImg(null);
+    if (!file) return;
+    if (!fotoSah(file.type, file.size)) {
+      setMsg("Foto ditolak: harus JPG, PNG, atau WebP, maksimal 15 MB.");
+      return;
+    }
+    muatGambar(file, setFotoImg, "Foto");
   };
 
   const handleQrChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] ?? null;
+    const file = e.target.files?.[0];
+    setQrImg(null);
     if (!file) return;
-    const maxSize = 1 * 1024 * 1024;
     const allowed = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
-    if (!allowed.includes(file.type) || file.size > maxSize) {
-      setMsg("QR tidak valid (tipe/ukuran).")
-      setQrFile(null);
+    if (!allowed.includes(file.type) || file.size > 1024 * 1024) {
+      setMsg("QR ditolak: harus PNG, JPG, WebP, atau SVG, maksimal 1 MB.");
       return;
     }
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      setQrImg(img);
-    };
-    img.src = url;
-    setQrFile(file);
-    setMsg("");
+    muatGambar(file, setQrImg, "QR");
   };
 
   const applySize = () => {
