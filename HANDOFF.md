@@ -80,3 +80,8 @@ Semua proyek pemilik ditampilkan di web; yang belum ada di GitHub disalin ke `pr
 baru sebelum deploy; pembagian proyek masih menunggu persetujuan. Kandidat salin: cat-feeder, fotogram, topgm
 (hanya berkas topgm; sebelum disalin ganti alamat contoh di uji dan path disk bawaan). Jangan menyalin data pribadi,
 konfigurasi server, atau proyek orang lain.
+
+## Mode antrean (pengerjaan tanpa laptop)
+
+Opencode di server pribadi pemilik mengerjakan tugas kecil berurutan, lalu push ke branch `antrean/kerja` (bukan `main`).
+Uji dijalankan GitHub Actions. Hasil antrean belum ditinjau: periksa diff dan CI sebelum digabung ke `main`.
