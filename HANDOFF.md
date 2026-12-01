@@ -57,7 +57,7 @@ pc-a mati: `9router-laptop/medium`.
 ## Urutan irisan
 
 - [x] 1. Rancangan
-- [ ] 2. Kerangka Next.js + tema + SEO + `test:seo`
+- [x] 2. Kerangka Next.js + tema + SEO + `test:seo` (lulus lokal; belum deploy, belum diuji di browser)
 - [ ] 3. Portfolio: `/api/proyek` + bidang `gusto` + `test:proyek-api`
 - [ ] 4. Beranda membaca API
 - [ ] 5. `/bmahos`

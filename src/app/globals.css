@@ -1,0 +1,481 @@
+@import "tailwindcss";
+
+/*
+  Token warna. Kedua tema sengaja menghindari putih/hitam murni agar tidak silau:
+  - Terang: abu lembut ala Alvalens (#e6e6e4), teks hampir hitam.
+  - Gelap : arang (#131313), teks abu terang.
+  Tema dipilih lewat class .light / .dark di <html> (cookie, dipasang ThemeScript). Tanpa class,
+  ikut pengaturan sistem lewat media query — jadi tidak ada kedipan.
+*/
+:root {
+  --bg: #e6e6e4;
+  --surface: #efefed;
+  --surface-2: #dadad7;
+  --text: #151515;
+  --muted: #595957;      /* ≈ 5.9:1 terhadap --bg */
+  --border: #c6c6c2;
+  --shadow: #a8a8a3;      /* bayangan offset tombol (abu, agar tidak menyatu dengan tombol hitam) */
+  --gold: #a0730a;
+  --silver: #666c76;
+  --bronze: #95562a;
+  --final: #2f5f94;
+  --overlay: rgb(21 21 21 / 0.55);
+  --danger: #b42318;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --bg: #131313;
+    --surface: #1b1b1b;
+    --surface-2: #252525;
+    --text: #e6e6e4;
+    --muted: #9c9c98;    /* ≈ 7:1 terhadap --bg */
+    --border: #2f2f2f;
+    --shadow: #3d3d3d;
+    --gold: #d6aa35;
+    --silver: #b6bcc5;
+    --bronze: #c98552;
+    --final: #7fa9da;
+    --overlay: rgb(0 0 0 / 0.7);
+    --danger: #f2827a;
+    color-scheme: dark;
+  }
+}
+
+:root.dark {
+  --bg: #131313;
+  --surface: #1b1b1b;
+  --surface-2: #252525;
+  --text: #e6e6e4;
+  --muted: #9c9c98;
+  --border: #2f2f2f;
+  --shadow: #3d3d3d;
+  --gold: #d6aa35;
+  --silver: #b6bcc5;
+  --bronze: #c98552;
+  --final: #7fa9da;
+  --overlay: rgb(0 0 0 / 0.7);
+  --danger: #f2827a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-gold: var(--gold);
+  --color-silver: var(--silver);
+  --color-bronze: var(--bronze);
+  --color-final: var(--final);
+  --color-danger: var(--danger);
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem; /* anchor tidak tertutup navbar yang menempel */
+  -webkit-text-size-adjust: 100%; /* cegah iOS membesarkan font saat landscape */
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent; /* hilangkan kilatan biru saat di-tap di HP */
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+/* Keterbacaan: hindari kata/baris yatim pada judul & paragraf di segala lebar layar. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* Scrollbar tipis senada tema (Firefox + WebKit). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border: 2px solid var(--bg);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+::selection {
+  background: var(--text);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+/* Panel palet memotong outline; penanda fokusnya garis bawah pembungkus input (focus-within). */
+.palette-input:focus-visible {
+  outline: none;
+}
+
+/* Nama raksasa: hover menjadi huruf outline (gaya Muhthoriqas). */
+.name-hover {
+  transition: color 0.2s ease;
+}
+.name-hover:hover {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--text);
+}
+
+/* Tombol dengan bayangan offset yang "menempel" saat di-hover. */
+.btn-offset {
+  box-shadow: 6px 6px 0 var(--shadow);
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+.btn-offset:hover {
+  box-shadow: 0 0 0 var(--shadow);
+  transform: translate(3px, 3px);
+}
+/* Ditekan: dorong penuh sampai bayangan hilang — terasa taktil, juga saat di-tap di HP. */
+.btn-offset:active {
+  box-shadow: 0 0 0 var(--shadow);
+  transform: translate(6px, 6px);
+}
+
+/* Teks vertikal untuk strip samping. */
+.vertical {
+  writing-mode: vertical-rl;
+}
+
+/*
+  Di perangkat sentuh (HP/tablet) tidak ada hover, jadi efek "grayscale →
+  berwarna saat hover" tidak pernah terpicu dan foto/thumbnail terlihat abu terus.
+  Di layar sentuh, tampilkan langsung berwarna. (Rule tak ber-layer ini menang
+  atas utility .grayscale dari Tailwind.)
+*/
+@media (hover: none) {
+  .grayscale {
+    filter: grayscale(0);
+  }
+}
+
+/*
+  Animasi masuk tanpa JS. Isi tetap terbaca sejak paint pertama (mulai dari opacity 0.6) dan tanpa
+  `forwards`, jadi tidak meninggalkan transform/stacking context. Elemen di bawah lipatan ditahan
+  useEnterInView (data-enter), yang hanya berjalan kalau JS hidup.
+*/
+@keyframes enter {
+  from {
+    opacity: var(--enter-opacity, 0.6);
+    transform: translate(var(--enter-x, 0), var(--enter-y, 0)) scale(var(--enter-scale, 1));
+  }
+}
+.enter {
+  animation: enter var(--enter-duration, 0.7s) cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0s) backwards;
+}
+.enter-bottom {
+  --enter-y: 24px;
+}
+.enter-left {
+  --enter-x: -40px;
+}
+.enter-right {
+  --enter-x: 40px;
+}
+.enter[data-enter="wait"] {
+  opacity: 0;
+  animation: none;
+}
+.enter[data-enter="show"] {
+  --enter-opacity: 0;
+}
+/* Latar dan panel dialog: muncul lewat CSS; keluarnya tetap oleh motion. */
+.enter-fade {
+  --enter-opacity: 0;
+  --enter-duration: 0.2s;
+}
+.enter-panel {
+  --enter-opacity: 1;
+  --enter-duration: 0.3s;
+}
+
+@keyframes bar-grow {
+  from {
+    width: 0;
+  }
+}
+.bar-fill {
+  animation: bar-grow 1s ease-out backwards;
+}
+.bar-fill[data-enter="wait"] {
+  width: 0 !important;
+  animation: none;
+}
+
+@keyframes menu-open {
+  from {
+    max-height: 0;
+    opacity: 0;
+  }
+}
+.enter-menu {
+  animation: menu-open 0.3s ease-out backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .enter,
+  .bar-fill,
+  .enter-menu {
+    animation: none !important;
+  }
+}
+
+/* Lambaian tangan 👋 di beranda. */
+@keyframes wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(14deg); }
+  20% { transform: rotate(-8deg); }
+  40% { transform: rotate(-4deg); }
+  50% { transform: rotate(10deg); }
+}
+
+/* ---------- CV (/cv) ---------- */
+
+/* Kertas CV selalu terang (juga di mode gelap) agar sama dengan hasil PDF. */
+.cv-paper {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --text: #151515;
+  --muted: #4d4d4b;
+  --border: #d6d6d2;
+  background: #ffffff;
+  color: #151515;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 14mm;
+  }
+  /* Sembunyikan semua bagian situs selain kertas CV. */
+  body > header,
+  body > aside,
+  body > nav,
+  body > footer,
+  body > a,
+  .no-print {
+    display: none !important;
+  }
+  /* Selalu cetak dengan warna terang, apa pun tema yang sedang dipakai. */
+  html,
+  :root,
+  :root.dark,
+  body {
+    --bg: #ffffff;
+    --text: #151515;
+    --muted: #4d4d4b;
+    --border: #d6d6d2;
+    background: #ffffff !important;
+    color-scheme: light;
+  }
+  main#main {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  main#main > div {
+    margin: 0 !important;
+  }
+  .cv-paper {
+    max-width: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    font-size: 11.5px;
+  }
+  .cv-paper * {
+    animation: none !important;
+  }
+  /* Judul bagian tidak boleh tertinggal sendirian di bawah halaman. */
+  .cv-paper h2 {
+    break-after: avoid;
+  }
+}
+
+/* ---------- Writeups (Markdown di /writeups) ---------- */
+
+/* Gaya "prose" ringkas memakai token tema (ikut terang/gelap), tanpa plugin. */
+.prose-writeup {
+  line-height: 1.7;
+}
+.prose-writeup > :first-child {
+  margin-top: 0;
+}
+.prose-writeup h2 {
+  margin: 2.2rem 0 0.8rem;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.prose-writeup h3 {
+  margin: 1.8rem 0 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.prose-writeup h4 {
+  margin: 1.4rem 0 0.5rem;
+  font-weight: 700;
+}
+.prose-writeup p {
+  margin: 0 0 1.1rem;
+}
+.prose-writeup a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-writeup ul,
+.prose-writeup ol {
+  margin: 0 0 1.1rem;
+  padding-left: 1.4rem;
+}
+.prose-writeup ul {
+  list-style: disc;
+}
+.prose-writeup ol {
+  list-style: decimal;
+}
+.prose-writeup li {
+  margin: 0.3rem 0;
+}
+.prose-writeup li::marker {
+  color: var(--muted);
+}
+.prose-writeup blockquote {
+  margin: 1.2rem 0;
+  border-left: 3px solid var(--border);
+  padding: 0.2rem 0 0.2rem 1rem;
+  color: var(--muted);
+  font-style: italic;
+}
+.prose-writeup code {
+  background: var(--surface-2);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+.prose-writeup pre {
+  margin: 0 0 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.prose-writeup pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+.prose-writeup img {
+  margin: 1.2rem 0;
+  border-radius: 12px;
+}
+.prose-writeup hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.prose-writeup table {
+  width: 100%;
+  margin: 0 0 1.2rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.prose-writeup th,
+.prose-writeup td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+}
+.prose-writeup th {
+  background: var(--surface-2);
+  font-weight: 700;
+}
+
+/* Token highlight.js (dari rehype-highlight) memakai palet situs. */
+.hljs-comment,
+.hljs-quote {
+  color: var(--muted);
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in,
+.hljs-section,
+.hljs-name,
+.hljs-meta {
+  color: var(--final);
+}
+.hljs-string,
+.hljs-attr,
+.hljs-regexp,
+.hljs-addition,
+.hljs-attribute {
+  color: var(--bronze);
+}
+.hljs-number,
+.hljs-literal,
+.hljs-type,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link {
+  color: var(--gold);
+}
+.hljs-title,
+.hljs-title.function_,
+.hljs-doctag {
+  color: var(--gold);
+}
+.hljs-variable,
+.hljs-template-variable,
+.hljs-deletion {
+  color: var(--danger);
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-strong {
+  font-weight: 700;
+}
