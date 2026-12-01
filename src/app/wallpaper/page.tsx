@@ -1,4 +1,4 @@
-import { Editor } from "./Editor";
+import Editor from "./Editor";
 
 export const metadata = {
   title: "Pembuat Wallpaper QR",
