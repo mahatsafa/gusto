@@ -1,6 +1,6 @@
 # HANDOFF — gusto (mahatsafa.vercel.app)
 
-Dibuat 2026-12-01. Status: **belum ada kode**. Baru konsep; rancang dan setujui dulu sebelum menulis kode.
+Dibuat 2026-12-01. Status: rancangan disetujui; pengerjaan per irisan (lihat bawah).
 
 ## Konsep
 
@@ -29,31 +29,38 @@ Bukan sekadar kumpulan tautan (bukan hanya mirip s.id), walau juga menghubungkan
 - Tiap input/upload dibatasi ukurannya; endpoint login/admin diberi rate limit; gagal tertutup.
 - Commit atas nama pemilik, tanpa atribusi AI.
 
-## Tantangan cara kerja
+## Keputusan (disetujui 2026-12-01)
 
-Permintaan pemilik (kutipan): "tantangannya suruh claude menggunakan opencode hingga tokennya limit
-dan nunggu restart".
+- Akses: publik dan diindeks mesin pencari; identitas "Bima Gusto Mahatsafa" dan SEO setara portfolio. Tanpa login.
+- Daftar proyek: portfolio sumbernya. Portfolio membuka `GET /api/proyek` (baca-saja, daftar putih bidang,
+  hanya proyek ber-`gusto`); gusto membacanya ulang tiap jam.
+- Bidang `gusto`: `{"jenis": "tautan"|"unduhan"|"alat", "url": "https://...", "catatan": {"id", "en"}}`.
+  `tautan`/`unduhan` cukup data (bisa ditambah bot); `alat` butuh rute buatan kode.
+- Bot: dipakai untuk menambah proyek (bot Discord/Telegram di pc-a), bukan notifikasi.
+- Tampilan: salin token dan font portfolio; `scripts/cek-tema.mjs` memeriksa penyimpangan (jalan lokal).
+- Stack: Next.js 16 + Tailwind 4, Vercel project `mahatsafa`. Tanpa dependensi baru.
+- Gagal tertutup: JSON tidak sah atau terlalu besar = daftar kosong dengan pesan.
 
-Pemahaman sementara (konfirmasi di awal sesi): Claude mengarahkan opencode mengerjakan proyek, memeriksa
-hasilnya, terus sampai kuota token habis, lalu menunggu kuota pulih dan melanjutkan. Karena itu setiap
-langkah harus kecil, di-commit setelah lulus uji, dan dicatat di berkas ini supaya bisa disambung.
+## Isi awal
 
-Belum jelas: kuota siapa yang dimaksud (opencode, Claude, atau keduanya).
+1. Beranda: identitas + daftar proyek, tautan dua arah ke portfolio.
+2. `/bmahos`: tautan ISO di GitHub Releases + sha256; status "teruji di VM". Keberadaan release belum dicek.
+3. `/wallpaper`: canvas di browser, foto tidak diunggah; foto maks 15 MB dan sisi 8000 px; QR bisa digeser dan
+   diubah ukuran, bawaan pojok kanan bawah; sumber QR = SVG `/sos/...` portfolio; hasil PNG.
 
-## Usulan awal (belum disetujui)
+## Cara kerja
 
-- Halaman darurat `/sos` tetap di portfolio: sudah live, dan QR yang dibuat mengarah ke sana.
-- Wallpaper diproses di browser (canvas); foto tidak diunggah ke server.
-- ISO ditaruh di GitHub Releases, web hanya menautkan. Tulis status apa adanya: teruji di VM.
-- QR dibuat dari berkas SVG `/sos/...` yang sudah ada, atau dibuat di browser (dependensi baru: tanya dulu).
+Claude memberi langkah kecil ke opencode (agent `tukang`, model lewat pc-a), memeriksa diff, menjalankan
+build/uji, lalu commit. Kalau kuota opencode habis: catat posisi di sini, tunggu pulih, lanjut.
+pc-a mati: `9router-laptop/medium`.
 
-## Pertanyaan terbuka
+## Urutan irisan
 
-1. "Murni untuk sendiri": perlu login, atau cukup tidak dipromosikan/diindeks?
-2. "Sinkron" dengan portfolio: data apa saja, dan ke arah mana?
-3. Peran bot di web ini: notifikasi apa, kapan?
-4. Alamat `mahatsafa.vercel.app` belum diklaim (2026-12-01 menjawab DEPLOYMENT_NOT_FOUND).
-
-## Langkah berikutnya
-
-Jawab pertanyaan terbuka → tulis rancangan → setujui → buat kerangka proyek → klaim domain di Vercel.
+- [x] 1. Rancangan
+- [ ] 2. Kerangka Next.js + tema + SEO + `test:seo`
+- [ ] 3. Portfolio: `/api/proyek` + bidang `gusto` + `test:proyek-api`
+- [ ] 4. Beranda membaca API
+- [ ] 5. `/bmahos`
+- [ ] 6. `/wallpaper`
+- [ ] 7. portobot v0.7.0 (pasang di pc-a butuh sudo pemilik)
+- [ ] 8. Deploy + klaim domain; pemilik daftar Search Console
