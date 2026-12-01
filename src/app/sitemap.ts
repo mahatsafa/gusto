@@ -15,6 +15,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     {
       url: SITE_URL + "/",
     },
+    {
+      url: SITE_URL + "/bmahos",
+    },
     ...routes,
   ];
 }

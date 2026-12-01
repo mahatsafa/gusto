@@ -44,37 +44,14 @@ async function get(url, {text, headers}={}) {
   }
 }
 
-const tests = [
-  mainPageStatus,
-  titleTest,
-  descTest,
-  canonicalTest,
-  noNoindex,
-  jsonldTest,
-  robotsHasSitemap,
-  sitemapHasSiteurl,
-  llmsTxt,
-  cspHeader,
-  berandaMain,
-  berandaH1,
-  berandaTidakTersedia
-];
+async function berandaTidakTersedia() { const html = await get(`${URL}/`, {text: true}); return !html.includes("sedang tidak tersedia"); }
 
-async function berandaMain() {
-  const html = await get(`${URL}/`, {text: true});
-  const mainCount = (html.match(/<main/g) || []).length;
-  return mainCount === 1;
-}
+async function berandaMain() { const html = await get(`${URL}/`, {text: true}); return (html.match(/<main/g) || []).length === 1; }
+async function berandaH1() { const html = await get(`${URL}/`, {text: true}); return /<h1[^>]*>Bima Gusto Mahatsafa<\/h1>/i.test(html); }
 
-async function berandaH1() {
-  const html = await get(`${URL}/`, {text: true});
-  return /<h1[^>]*>Bima Gusto Mahatsafa<\/h1>/i.test(html);
-}
-
-async function berandaTidakTersedia() {
-  const html = await get(`${URL}/`, {text: true});
-  return !html.includes("sedang tidak tersedia");
-}
+const tests = [ mainPageStatus, titleTest, descTest, canonicalTest, noNoindex, jsonldTest, robotsHasSitemap,
+sitemapHasSiteurl, llmsTxt, cspHeader, berandaMain, berandaH1, berandaTidakTersedia, bmahosStatus, bmahosCanonical,
+bmahosStatusJujur ];
 
 let lulusAll = true;
 
@@ -95,6 +72,10 @@ let lulusAll = true;
   }
   if (!lulusAll) process.exit(1);
 })();
+
+async function bmahosStatus() { const res = await fetch(`${URL}/bmahos`); return res.status === 200; }
+async function bmahosCanonical() { const html = await get(`${URL}/bmahos`, {text: true}); return /<link +rel="canonical" +href="https:\/\/mahatsafa.vercel.app\/bmahos"/i.test(html); }
+async function bmahosStatusJujur() { const html = await get(`${URL}/bmahos`, {text: true}); return html.includes("belum diuji di perangkat keras asli"); }
 
 // --- TESTS ---
 async function mainPageStatus() {

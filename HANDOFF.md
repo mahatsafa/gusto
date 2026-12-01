@@ -60,9 +60,23 @@ pc-a mati: `9router-laptop/medium`.
 - [x] 2. Kerangka Next.js + tema + SEO + `test:seo` (lulus lokal; belum deploy, belum diuji di browser)
 - [x] 3. Portfolio: `/api/proyek` + bidang `gusto` + `test:proyek-api` (live 880a03f; belum di CI)
 - [x] 4. Beranda membaca API + halaman `/p/<slug>` (lulus lokal; belum deploy)
-- [ ] 5. `/bmahos`
+- [x] 5. `/bmahos` (lulus lokal; belum deploy, belum diuji dengan release nyata)
 - [ ] 6. `/wallpaper`
 - [ ] 7. portobot v0.7.0 (pasang di pc-a butuh sudo pemilik)
 - [ ] 8. Deploy + klaim domain; pemilik daftar Search Console
 
 - 2026-12-01: push dan deploy dikerjakan opencode (agent `rilis`); urutan irisan tetap, deploy di irisan 8.
+
+## Catatan jalannya pengerjaan
+
+- 2026-12-01 18:42 kuota model gratis habis; pulih tidak stabil. Irisan 5 diselesaikan 20:16 memakai
+  `9router-laptop/medium` atas persetujuan pemilik. Tugas kecil satu berkas paling andal.
+- Repo bmahOS belum punya release ISO; halaman menampilkan "Berkas ISO belum tersedia" sampai pemilik mengunggah.
+- Usul pemilik: jalankan pengerjaan di pc-a agar laptop bisa dimatikan (belum dirancang).
+
+## Tambahan diminta pemilik (belum dikerjakan)
+
+Semua proyek pemilik ditampilkan di web; yang belum ada di GitHub disalin ke `proyek/<nama>/`. Diusulkan sebagai irisan
+baru sebelum deploy; pembagian proyek masih menunggu persetujuan. Kandidat salin: cat-feeder, fotogram, topgm
+(hanya berkas topgm; sebelum disalin ganti alamat contoh di uji dan path disk bawaan). Jangan menyalin data pribadi,
+konfigurasi server, atau proyek orang lain.

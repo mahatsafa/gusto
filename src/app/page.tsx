@@ -13,6 +13,9 @@ export default async function Home() {
       <p className="text-muted mb-8">{DESKRIPSI}</p>
       <a href={PORTFOLIO_URL} className="text-fg underline mb-8 inline-block">Portfolio</a>
 
+      <h2 className="text-2xl font-bold mb-6">Alat dan unduhan</h2>
+      <Link href="/bmahos" className="text-fg underline mb-6 block">bmahOS</Link>
+
       <h2 className="text-2xl font-bold mb-6">Proyek</h2>
       {proyek === null ? (
         <p className="text-fg">Daftar proyek sedang tidak tersedia.</p>

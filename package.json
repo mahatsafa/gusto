@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "test:proyek": "node --test scripts/cek-proyek.mjs",
+    "test:rilis": "node --test scripts/cek-rilis.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

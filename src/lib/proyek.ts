@@ -27,57 +27,52 @@ export function uraiProyek(teks: string): Proyek[] | null {
     return null;
   }
 
-  const mentah = data.proyek as any[];
+  const mentah = data.proyek as unknown[];
   if (mentah.length > MAKS_PROYEK) return null;
 
   const hasil: Proyek[] = [];
   const slugTerpakai = new Set<string>();
 
-  for (const item of mentah) {
+  const objek = (v: unknown): Record<string, unknown> => typeof v === "object" && v !== null ? v as Record<string, unknown> : {};
+  const cekTeks = (v: unknown, min: number, maks: number): v is string => typeof v === "string" && v.length >= min && v.length <= maks;
+
+  for (const mentahItem of mentah) {
+    const item = objek(mentahItem);
+    const summary = objek(item.summary);
+    const gusto = objek(item.gusto);
+    const catatan = objek(gusto.catatan);
+
     if (
-      typeof item !== "object" ||
-      item === null ||
-      typeof item.slug !== "string" ||
+      !cekTeks(item.slug, 1, 60) ||
       !/^[a-z0-9-]{1,60}$/.test(item.slug) ||
       slugTerpakai.has(item.slug) ||
-      typeof item.title !== "string" ||
-      item.title.length < 1 ||
-      item.title.length > 120 ||
-      typeof item.summary !== "object" ||
-      typeof item.summary?.id !== "string" ||
-      item.summary.id.length > 2000 ||
-      typeof item.summary?.en !== "string" ||
-      item.summary.en.length > 2000 ||
+      !cekTeks(item.title, 1, 120) ||
+      !cekTeks(summary.id, 0, 2000) ||
+      !cekTeks(summary.en, 0, 2000) ||
       !Array.isArray(item.tags) ||
       item.tags.length > 12 ||
-      item.tags.some((t: any) => typeof t !== "string") ||
-      typeof item.gusto !== "object" ||
-      !["tautan", "unduhan", "alat"].includes(item.gusto?.jenis) ||
-      typeof item.gusto.url !== "string" ||
-      !item.gusto.url.startsWith("https://") ||
-      item.gusto.url.length > 300 ||
-      item.gusto.url.includes(" ") ||
-      typeof item.gusto.catatan !== "object" ||
-      typeof item.gusto.catatan.id !== "string" ||
-      item.gusto.catatan.id.length < 1 ||
-      item.gusto.catatan.id.length > 300 ||
-      typeof item.gusto.catatan.en !== "string" ||
-      item.gusto.catatan.en.length < 1 ||
-      item.gusto.catatan.en.length > 300
+      item.tags.some((t: unknown) => typeof t !== "string") ||
+      !["tautan", "unduhan", "alat"].includes(gusto.jenis as string) ||
+      !cekTeks(gusto.url, 8, 300) ||
+      !gusto.url.startsWith("https://") ||
+      gusto.url.includes(" ") ||
+      !cekTeks(catatan.id, 1, 300) ||
+      !cekTeks(catatan.en, 1, 300)
     ) {
       continue;
     }
 
     slugTerpakai.add(item.slug);
+
     hasil.push({
       slug: item.slug,
       title: item.title,
-      summary: { id: item.summary.id, en: item.summary.en },
-      tags: item.tags,
+      summary: { id: summary.id, en: summary.en },
+      tags: item.tags as string[],
       gusto: {
-        jenis: item.gusto.jenis,
-        url: item.gusto.url,
-        catatan: { id: item.gusto.catatan.id, en: item.gusto.catatan.en },
+        jenis: gusto.jenis as "tautan" | "unduhan" | "alat",
+        url: gusto.url,
+        catatan: { id: catatan.id, en: catatan.en },
       },
       repo: typeof item.repo === "string" && item.repo.startsWith("https://") ? item.repo : "",
       demo: typeof item.demo === "string" && item.demo.startsWith("https://") ? item.demo : "",
