@@ -84,6 +84,7 @@ export default function Editor() {
       const wNum = parseInt(customWidth, 10);
       const hNum = parseInt(customHeight, 10);
       if (!ukuranSah(wNum, hNum)) {
+        setCanvasSize({w: 0, h: 0});
         setMsg("Ukuran tidak sah.");
         return;
       }
@@ -144,12 +145,12 @@ export default function Editor() {
       w,
       h,
     );
-    // QR background white square
     const qrSide = sisiQr(w, h, qrPercent);
+    const pos = klemQr(qrPos.x, qrPos.y, qrSide, w, h);
+    const tepi = Math.round(qrSide * 0.06);
     ctx.fillStyle = "white";
-    ctx.fillRect(qrPos.x, qrPos.y, qrSide, qrSide);
-    // Draw QR centered in the white square
-    ctx.drawImage(qrImg, qrPos.x, qrPos.y, qrSide, qrSide);
+    ctx.fillRect(pos.x, pos.y, qrSide, qrSide);
+    ctx.drawImage(qrImg, pos.x + tepi, pos.y + tepi, qrSide - 2 * tepi, qrSide - 2 * tepi);
   }, [fotoImg, qrImg, canvasSize, qrPos, qrPercent]);
 
   // ---------- Download ----------
@@ -165,6 +166,8 @@ export default function Editor() {
       URL.revokeObjectURL(url);
     }, "image/png");
   };
+
+  const siap = fotoImg !== null && qrImg !== null && canvasSize.w > 0;
 
   // ---------- Render ----------
   return (
@@ -251,6 +254,8 @@ export default function Editor() {
       <div className="mb-4">
         <canvas
           ref={canvasRef}
+          className={siap ? "" : "hidden"}
+          aria-label="Pratinjau wallpaper"
           style={{ width: "100%", touchAction: "none" }}
           onPointerDown={startDrag}
           onPointerMove={moveDrag}
