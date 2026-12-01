@@ -19,13 +19,13 @@ export function fotoSah(tipe: string, byte: number): boolean {
 }
 
 export function sisiQr(lebar: number, tinggi: number, persen: number): number {
-  const clampedPersen = Math.max(10, Math.min(60, persen));
+  const clampedPersen = Number.isFinite(persen) ? Math.max(10, Math.min(60, persen)) : 22;
   return Math.round(Math.min(lebar, tinggi) * clampedPersen / 100);
 }
 
 export function klemQr(x: number, y: number, sisi: number, lebar: number, tinggi: number): {x: number, y: number} {
-  const clampedX = Math.max(0, Math.min(x, lebar - sisi));
-  const clampedY = Math.max(0, Math.min(y, tinggi - sisi));
+  const clampedX = Number.isFinite(x) ? Math.max(0, Math.min(x, lebar - sisi)) : 0;
+  const clampedY = Number.isFinite(y) ? Math.max(0, Math.min(y, tinggi - sisi)) : 0;
   return {x: Math.round(clampedX), y: Math.round(clampedY)};
 }
 
