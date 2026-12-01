@@ -265,7 +265,8 @@ export default function Editor() {
       </div>
       <button
         onClick={downloadPng}
-        className="bg-surface-2 text-fg border border-line px-4 py-2"
+        disabled={!siap}
+        className="bg-surface-2 text-fg border border-line px-4 py-2 disabled:opacity-50"
       >
         Unduh PNG
       </button>
