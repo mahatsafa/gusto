@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, ChangeEvent, MouseEvent, TouchEvent } from "react";
+import { useState, useRef, useEffect, ChangeEvent, PointerEvent } from "react";
 import {
   MAKS_SISI,
   PRESET,
@@ -98,28 +98,27 @@ export default function Editor() {
   };
 
   // ---------- Drag handling ----------
-  const startDrag = (e: MouseEvent | TouchEvent) => {
-    if (!canvasRef.current) return;
+  const geserKe = (e: PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const x = (e.clientX - rect.left) * (canvasSize.w / rect.width);
+    const y = (e.clientY - rect.top) * (canvasSize.h / rect.height);
+    const sisi = sisiQr(canvasSize.w, canvasSize.h, qrPercent);
+    setQrPos(klemQr(x - sisi / 2, y - sisi / 2, sisi, canvasSize.w, canvasSize.h));
+  };
+
+  const startDrag = (e: PointerEvent<HTMLCanvasElement>) => {
     draggingRef.current = true;
-    (e.target as HTMLElement).setPointerCapture((e as any).pointerId ?? 0);
+    e.currentTarget.setPointerCapture(e.pointerId);
     e.preventDefault();
   };
 
-  const moveDrag = (e: MouseEvent | TouchEvent) => {
-    if (!draggingRef.current || !canvasRef.current) return;
-    const rect = canvasRef.current.getBoundingClientRect();
-    const clientX = (e as any).clientX ?? (e as any).touches[0].clientX;
-    const clientY = (e as any).clientY ?? (e as any).touches[0].clientY;
-    const xCanvas = clientX - rect.left;
-    const yCanvas = clientY - rect.top;
-    const qrSide = sisiQr(canvasSize.w, canvasSize.h, qrPercent);
-    const newPos = klemQr(xCanvas - qrSide / 2, yCanvas - qrSide / 2, qrSide, canvasSize.w, canvasSize.h);
-    setQrPos(newPos);
+  const moveDrag = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (draggingRef.current) geserKe(e);
   };
 
-  const endDrag = (e: MouseEvent | TouchEvent) => {
+  const endDrag = () => {
     draggingRef.current = false;
-    (e.target as HTMLElement).releasePointerCapture?.((e as any).pointerId ?? 0);
   };
 
   // ---------- Drawing ----------
