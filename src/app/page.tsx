@@ -15,6 +15,7 @@ export default async function Home() {
 
       <h2 className="text-2xl font-bold mb-6">Alat dan unduhan</h2>
       <Link href="/bmahos" className="text-fg underline mb-6 block">bmahOS</Link>
+      <Link href="/wallpaper" className="text-fg underline mb-6 block">Pembuat Wallpaper QR</Link>
 
       <h2 className="text-2xl font-bold mb-6">Proyek</h2>
       {proyek === null ? (

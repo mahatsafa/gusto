@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: SITE_URL + "/bmahos",
+      url: SITE_URL + "/wallpaper",
     },
     ...routes,
   ];
