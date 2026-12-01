@@ -85,3 +85,27 @@ konfigurasi server, atau proyek orang lain.
 
 Opencode di server pribadi pemilik mengerjakan tugas kecil berurutan, lalu push ke branch `antrean/kerja` (bukan `main`).
 Uji dijalankan GitHub Actions. Hasil antrean belum ditinjau: periksa diff dan CI sebelum digabung ke `main`.
+
+## Tutup sesi 2026-12-01 malam
+
+Terbukti (lokal, sidik jari commit):
+- Irisan 2, 4, 5: `1dda301` lulus typecheck, test:proyek, test:rilis, test:tema, build, test:seo 16/16.
+- Irisan 3: portfolio `880a03f` live, `/api/proyek` produksi menjawab 200 dengan daftar kosong.
+- Pelari antrean: 10 uji lulus; agent penulis di server tidak bisa membaca di luar folder proyek (diuji berkas umpan).
+
+Belum:
+- Deploy (irisan 8): mahatsafa.vercel.app belum ada. Belum ada uji browser.
+- Antrean BELUM pernah menulis kode: menunggu kunci deploy ditambahkan pemilik.
+- CI belum ditambahkan (token laptop tanpa izin Workflows; pemilik menambah lewat web).
+- Irisan 6 (wallpaper) ada di antrean, 4 tugas. Perubahan rancangan: gambar QR dipilih dari perangkat,
+  karena berkas QR tidak tersedia lewat web.
+- Irisan 7, tambahan "semua proyek" (pembagian belum disetujui), dan dasbor versi publik (usul: baca-saja).
+- test:proyek-api belum masuk CI portfolio.
+
+Aturan baru dari pemilik: opencode yang menulis kode, push, dan deploy; Claude memberi tugas dan memeriksa.
+
+Langkah sesi berikut:
+1. `git fetch` lalu periksa branch `antrean/kerja` dan hasil CI-nya (buka pull request bila CI tidak jalan).
+2. Tinjau diff, jalankan uji, perbaiki lewat opencode, gabungkan ke `main` yang lulus.
+3. Lanjut irisan 7 dan 8.
+
