@@ -58,7 +58,7 @@ pc-a mati: `9router-laptop/medium`.
 
 - [x] 1. Rancangan
 - [x] 2. Kerangka Next.js + tema + SEO + `test:seo` (lulus lokal; belum deploy, belum diuji di browser)
-- [ ] 3. Portfolio: `/api/proyek` + bidang `gusto` + `test:proyek-api`
+- [x] 3. Portfolio: `/api/proyek` + bidang `gusto` + `test:proyek-api` (live 880a03f; belum di CI)
 - [ ] 4. Beranda membaca API
 - [ ] 5. `/bmahos`
 - [ ] 6. `/wallpaper`
