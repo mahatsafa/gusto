@@ -59,8 +59,10 @@ pc-a mati: `9router-laptop/medium`.
 - [x] 1. Rancangan
 - [x] 2. Kerangka Next.js + tema + SEO + `test:seo` (lulus lokal; belum deploy, belum diuji di browser)
 - [x] 3. Portfolio: `/api/proyek` + bidang `gusto` + `test:proyek-api` (live 880a03f; belum di CI)
-- [ ] 4. Beranda membaca API
+- [x] 4. Beranda membaca API + halaman `/p/<slug>` (lulus lokal; belum deploy)
 - [ ] 5. `/bmahos`
 - [ ] 6. `/wallpaper`
 - [ ] 7. portobot v0.7.0 (pasang di pc-a butuh sudo pemilik)
 - [ ] 8. Deploy + klaim domain; pemilik daftar Search Console
+
+- 2026-12-01: push dan deploy dikerjakan opencode (agent `rilis`); urutan irisan tetap, deploy di irisan 8.

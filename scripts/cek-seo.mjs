@@ -54,8 +54,27 @@ const tests = [
   robotsHasSitemap,
   sitemapHasSiteurl,
   llmsTxt,
-  cspHeader
+  cspHeader,
+  berandaMain,
+  berandaH1,
+  berandaTidakTersedia
 ];
+
+async function berandaMain() {
+  const html = await get(`${URL}/`, {text: true});
+  const mainCount = (html.match(/<main/g) || []).length;
+  return mainCount === 1;
+}
+
+async function berandaH1() {
+  const html = await get(`${URL}/`, {text: true});
+  return /<h1[^>]*>Bima Gusto Mahatsafa<\/h1>/i.test(html);
+}
+
+async function berandaTidakTersedia() {
+  const html = await get(`${URL}/`, {text: true});
+  return !html.includes("sedang tidak tersedia");
+}
 
 let lulusAll = true;
 

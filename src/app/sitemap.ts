@@ -1,13 +1,20 @@
-import type { MetadataRoute } from 'next';
-import { SITE_URL } from '@/lib/seo';
+import { ambilProyek } from "@/lib/ambil-proyek";
+import { SITE_URL } from "@/lib/seo";
+import type { MetadataRoute } from "next";
 
-const urls = [
-  {
-    url: SITE_URL + '/',
-  },
-];
+export const revalidate = 3600;
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return urls;
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const proyek = await ambilProyek() || [];
+  
+  const routes = proyek.map((p) => ({
+    url: `${SITE_URL}/p/${p.slug}`,
+  }));
+
+  return [
+    {
+      url: SITE_URL + "/",
+    },
+    ...routes,
+  ];
 }
-
