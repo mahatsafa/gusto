@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test:wallpaper": "node --test scripts/cek-wallpaper.mjs",
     "test:proyek": "node --test scripts/cek-proyek.mjs",
     "test:rilis": "node --test scripts/cek-rilis.mjs",
     "dev": "next dev",
