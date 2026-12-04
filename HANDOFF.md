@@ -62,7 +62,7 @@ pc-a mati: `9router-laptop/medium`.
 - [x] 4. Beranda membaca API + halaman `/p/<slug>` (lulus lokal; belum deploy)
 - [x] 5. `/bmahos` (lulus lokal; belum deploy, belum diuji dengan release nyata)
 - [x] 6. `/wallpaper` (main 4136471; uji lokal + uji browser produksi lulus 2026-12-04)
-- [ ] 7. portobot v0.7.0 (pasang di pc-a butuh sudo pemilik)
+- [~] 7. portobot v0.7.0: KODE selesai + teruji lokal (ai-ecosystem 8884051); sisa: Bima menjalankan pasang-v070.sh (sudo) lalu uji ujung ke ujung
 - [~] 8. Deploy: LIVE (deploy 2026-12-03 06:49 WIB, cocok dengan merge 4136471); sisa: Search Console oleh pemilik
 
 - 2026-12-01: push dan deploy dikerjakan opencode (agent `rilis`); urutan irisan tetap, deploy di irisan 8.
@@ -166,3 +166,34 @@ Langkah sesi berikut (opencode sebagai agen utama):
 1. Setujui/ubah rancangan irisan 7, lalu tulis tugas kecil ke antrean.
 2. Opsional: tambahkan test:seo + test:tema ke ci.yml (via web, token tanpa izin Workflows).
 3. Bima mendaftarkan Search Console.
+
+## Tutup sesi 2026-12-04 (sesi 2: irisan 7)
+
+Keputusan Bima: URL https semua host; jenis tautan + unduhan + alat; satu `pasang-v070.sh` (membawa isi v0.6.1);
+jalur kerja "ketiganya" (opencode laptop, Claude langsung bila perlu, antrean pc-a repo kedua = langkah terpisah 7b).
+Produksi dicek ulang: `/`, `/wallpaper`, `/bmahos`, `/sitemap.xml` = 200.
+
+Terbukti (sidik jari = commit ai-ecosystem `8884051`, bot sha16 `c45d7257b33318cb`, skill `e80fc47b1934194d`):
+- `portfolio_bot.py` v0.7.0: bidang `gusto` pada proyek; validasi = portfolio + host harus nama domain (bukan IP/localhost/userinfo).
+- pytest hermes-pca 1852 lulus (1 skip); uji gusto baru: 3 jenis sah, 22 kasus ditolak, kunci asing.
+- Uji silang: site.json hasil `terapkan` bot (2 proyek ber-gusto) lolos `test:konten` + `test:proyek-api` portfolio, 19/19 (salinan sementara).
+- Kode ditulis Claude langsung (bukan opencode): tiga edit satu berkas lewat skrip patch atomik. Alasan: kecil dan tepat.
+
+Belum:
+- Pemasangan di pc-a: Bima jalankan `bash ~/ai-ecosystem/hermes-pca/portobot/pasang-v070.sh` (sudo, memulai ulang hermes-gateway).
+  Sidik jari sesudahnya: bot c45d7257b33318cb, skill e80fc47b1934194d, gateway active.
+- Uji ujung ke ujung: `siapkan` satu proyek ber-gusto -> `kirim` (Allow) -> commit portfolio -> `/api/proyek` produksi berisi proyek ->
+  muncul di mahatsafa.vercel.app/p/<slug> (maks 1 jam). Belum pernah terjadi; produksi `/api/proyek` masih kosong.
+- Perilaku agent Hermes terhadap skill baru belum teramati.
+- 7b: antrean pc-a untuk repo kedua (ai-ecosystem). Belum dirancang; butuh ACC (kunci deploy/remote bare, branch, CI).
+- Opsional, tidak dikerjakan: label "Unduh" untuk jenis `unduhan` di `/p/[slug]` (atribut `download` tidak berlaku lintas-origin;
+  label butuh fungsi + uji di `src/lib/proyek.ts` dan `scripts/cek-proyek.mjs`). Jenis `alat` tanpa rute kode tampil sebagai tautan biasa.
+- Bot tidak bisa menghapus `gusto`; hapus manual di site.json.
+
+Cek awal sesi baru: `git -C ~/ai-ecosystem log --oneline -1` (8884051), `curl -s https://gustomahatsafa.vercel.app/api/proyek`.
+Commit belum didorong: ai-ecosystem 8884051 (lokal; push oleh Bima atau opencode `rilis`), HANDOFF gusto ini (lokal).
+
+Prompt pembuka sesi baru:
+"Lanjutkan gusto (~/gusto). Baca HANDOFF.md bagian 'Tutup sesi 2026-12-04 (sesi 2)'. Kode portobot v0.7.0 selesai (ai-ecosystem 8884051).
+Cek apakah pasang-v070.sh sudah dijalankan di pc-a (sha16 bot c45d7257b33318cb), lalu uji ujung ke ujung satu proyek ber-gusto
+dan rancang 7b (antrean repo kedua) untuk persetujuan."
