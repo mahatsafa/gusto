@@ -61,9 +61,9 @@ pc-a mati: `9router-laptop/medium`.
 - [x] 3. Portfolio: `/api/proyek` + bidang `gusto` + `test:proyek-api` (live 880a03f; belum di CI)
 - [x] 4. Beranda membaca API + halaman `/p/<slug>` (lulus lokal; belum deploy)
 - [x] 5. `/bmahos` (lulus lokal; belum deploy, belum diuji dengan release nyata)
-- [ ] 6. `/wallpaper`
+- [x] 6. `/wallpaper` (main 4136471; uji lokal + uji browser produksi lulus 2026-12-04)
 - [ ] 7. portobot v0.7.0 (pasang di pc-a butuh sudo pemilik)
-- [ ] 8. Deploy + klaim domain; pemilik daftar Search Console
+- [~] 8. Deploy: LIVE (deploy 2026-12-03 06:49 WIB, cocok dengan merge 4136471); sisa: Search Console oleh pemilik
 
 - 2026-12-01: push dan deploy dikerjakan opencode (agent `rilis`); urutan irisan tetap, deploy di irisan 8.
 
@@ -109,3 +109,60 @@ Langkah sesi berikut:
 2. Tinjau diff, jalankan uji, perbaiki lewat opencode, gabungkan ke `main` yang lulus.
 3. Lanjut irisan 7 dan 8.
 
+## Tutup sesi 2026-12-02 (dini hari)
+
+Terbukti (sidik jari = hash commit di branch `antrean/kerja`; `main` tetap `d425298`, CI hijau):
+- Kunci deploy pc-a terdaftar dan `ci.yml` ada di `main` (CI run 46658225628 sukses). Antrean menulis dan push sendiri.
+- `src/lib/wallpaper.ts`: `8570f75` (NaN ditangani; dibuktikan dengan menjalankan fungsinya).
+- `scripts/cek-wallpaper.mjs`: `6c82f11`, uji lokal 6/6 lulus, CI hijau.
+- `Editor.tsx`: `552fc72` (muat gambar, batas 8000 px/15 MB/1 MB), `9228ea9` (geser dengan skala koordinat),
+  `a4b71a6` (gambar + klem), `6374dbb` (tombol unduh); CI hijau sampai `6374dbb`.
+
+Belum:
+- `0b34943` (tugas 004: halaman, beranda, sitemap) CI MERAH: `typecheck` gagal, dua galat terbukti lokal:
+  `sitemap.ts` punya dua `url` dalam satu objek; `wallpaper/page.tsx` mengimpor `{ Editor }` padahal default export.
+- `4ca0546` (004b: impor default) sudah ter-push; CI-nya masih merah (run 46746832201) karena galat sitemap tersisa.
+- `004c-sitemap-wallpaper.txt` masih di antrean pc-a (~/gusto-antrean/tugas); timer memprosesnya sendiri.
+  Setelah itu belum ada uji: typecheck, test:wallpaper, build, test:seo, dan uji browser (Playwright) belum dijalankan
+  terhadap versi akhir. Belum digabung ke `main`; irisan 6 belum boleh dicentang.
+- Irisan 7 (portobot v0.7.0) belum dirancang; irisan 8 (deploy) belum.
+- Tetap menunggu keputusan pemilik: pembagian "semua proyek" + topgm, dasbor publik, release ISO bmahOS, test:proyek-api di CI portfolio.
+
+Pelajaran jalannya antrean:
+- Model gratis sering "Model is unavailable" (400) atau memanggil alat yang tidak ada; tugas satu edit paling andal.
+  Hasil gagal tersimpan di `git stash` repo antrean; bisa dipulihkan lalu diteruskan lewat `keadaan.json` dengan `"tahap": "rilis"`.
+- Setiap hasil antrean wajib ditinjau: 3 dari 8 tugas pertama punya cacat yang lolos CI (CI baru mulai menguji wallpaper setelah 002b).
+- Tugas perbaikan diberi nama `NNNx-...` (sorted sebelum tugas berikutnya). Jangan unggah dengan glob yang ikut menangkap berkas lama.
+- Pemantau: `~/.claude/jobs/68fc1162/tmp/{tunggu.sh,ulang.sh}` (sementara; boleh dibuat ulang).
+
+Langkah sesi berikut:
+1. `git fetch`; cek `git log origin/antrean/kerja` dan CI (`api.github.com/repos/mahatsafa/gusto/actions/runs?branch=antrean/kerja`).
+2. Bila `004c` sudah ter-push: tinjau diff, uji di folder terpisah (`git archive <hash>`, `npm ci`, typecheck, test:proyek, test:rilis,
+   test:wallpaper, test:tema, build, test:seo), lalu uji browser wallpaper (foto fiktif + QR fiktif, geser, slider, unduh, tolak GIF/>15 MB).
+3. Lulus + CI hijau pada hash yang sama: gabung ke `main` (push oleh opencode, agent `rilis`); centang irisan 6.
+4. Lanjut irisan 7 (rancang dan minta persetujuan) dan 8 (deploy).
+
+## Tutup sesi 2026-12-04
+
+Terbukti (sidik jari = hash commit `4136471`, `main` = `origin/main` = `origin/antrean/kerja`, CI hijau):
+- Uji lokal pada `git archive 4136471`: typecheck, test:proyek, test:rilis, test:wallpaper, test:tema, build, test:seo 16/16 (server `next start` lokal).
+- Produksi mahatsafa.vercel.app (deploy dibuat 2026-12-03 06:49 WIB): `/`, `/wallpaper`, `/sitemap.xml` (3 URL) menjawab 200.
+- Uji browser produksi `/wallpaper` (Chromium headless, foto 800x500 + QR 100x100 fiktif): QR bawaan di kanan-bawah (bukan tengah),
+  geser ke kiri-atas berhasil, slider 50% berubah, unduh `wallpaper.png` 1920x1080 RGBA, GIF dan berkas >15 MB ditolak
+  dengan pesan, tidak ada galat konsol, beranda punya 2 tautan ke portfolio.
+
+Belum:
+- Hash deploy produksi belum dicocokkan lewat Vercel (`vercel inspect` lambat/timeout); kecocokan hanya dari waktu merge, bukan sidik jari kuat.
+- Uji sentuh/HP belum; foto ukuran besar (mendekati 8000 px) belum diuji; SVG sebagai QR belum diuji.
+- Irisan 7 (portobot v0.7.0): belum ada kode. Rancangan awal: bot di pc-a menambah proyek `jenis` tautan/unduhan ke portfolio
+  (bidang `gusto`, lewat alur konten yang sudah ada), bukan notifikasi. Butuh keputusan Bima: perintah bot apa saja, siapa yang boleh
+  memakai, validasi URL (https saja, daftar putih), dan pemasangan di pc-a (sudo Bima).
+- Tetap menunggu keputusan pemilik: Search Console, pembagian "semua proyek" + topgm, dasbor publik, release ISO bmahOS,
+  test:proyek-api di CI portfolio. `test:seo` dan `test:tema` belum ada di CI (hanya lokal).
+- Catatan alat: `npm`/`node`/Python Playwright di Bash gagal karena nvm; pakai `env -i` + path node langsung (lihat memori ctx7-wsl-nvm-workaround);
+  Playwright MCP butuh chromium-1247 yang tidak terpasang, pakai `playwright` global + `/usr/bin/chromium`.
+
+Langkah sesi berikut (opencode sebagai agen utama):
+1. Setujui/ubah rancangan irisan 7, lalu tulis tugas kecil ke antrean.
+2. Opsional: tambahkan test:seo + test:tema ke ci.yml (via web, token tanpa izin Workflows).
+3. Bima mendaftarkan Search Console.
